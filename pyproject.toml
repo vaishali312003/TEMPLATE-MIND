@@ -8,8 +8,11 @@ version = "0.1.0"
 description = "Backend for the AI-Based Dynamic Report Generator"
 requires-python = ">=3.11"
 dependencies = [
+    "alembic>=1.16,<2",
+    "psycopg[binary]>=3.3,<4",
     "pydantic>=2.7,<3",
     "pydantic-settings>=2.7,<3",
+    "sqlalchemy>=2.0.44,<2.1",
 ]
 
 [project.optional-dependencies]
@@ -26,6 +29,9 @@ include = ["app*"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+markers = [
+    "integration: needs a real PostgreSQL database (set TEST_DATABASE_URL)",
+]
 
 [tool.ruff]
 line-length = 100
@@ -41,3 +47,5 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
 python_version = "3.11"
 strict = true
 files = ["app"]
+# Alembic scripts are frozen snapshots; their file names (0001_...) are not importable modules.
+exclude = ["^app/db/migrations/"]
