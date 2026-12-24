@@ -9,4 +9,3 @@ export function checkFileSizes(data: FormData) {
   for (const v of data.values())
     if (v instanceof File && v.size > MAX) throw new Error(`${v.name} is over 25 MB.`)
 }
-

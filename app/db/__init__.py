@@ -1,1 +1,1 @@
-"""Persistence layer: engine/session management, ORM models and (later) repositories."""
+"""Persistence layer: engine and session management, ORM models, and repositories."""
