@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-serif: 'Bricolage Grotesque', system-ui, sans-serif;
+  --color-ink: #16233a;
+  --color-desk: #f4f6f9;
+  --color-accent: #2457c5;
+  --color-sun: #d9a441;
+  --color-stamp: #12805c;
+}
+
+@layer base {
+  body {
+    @apply bg-desk text-ink font-sans;
+    background-image: linear-gradient(rgb(22 35 58 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(22 35 58 / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  h1 { @apply font-serif text-4xl font-bold tracking-tight; }
+  input, textarea { @apply mt-1 w-full rounded-lg border border-slate-300 bg-white p-3 font-normal transition focus:border-accent focus:ring-4 focus:ring-slate-200 focus:outline-none disabled:bg-slate-50; }
+  input[type='file'] { @apply cursor-pointer border-2 border-dashed border-slate-300 bg-slate-50 p-5 text-sm hover:border-accent; }
+  input[type='file']::file-selector-button { @apply mr-3 cursor-pointer rounded-md border-0 bg-ink px-3 py-2 text-white; }
+  button { @apply cursor-pointer rounded-lg bg-accent px-5 py-2.5 font-semibold text-white transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40; }
+  th { @apply pb-2 text-sm font-semibold text-slate-500; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent; }
+}
+
+@layer components {
+  .brand {
+    @apply text-white;
+    background: radial-gradient(circle at 20% 10%, #24406e, transparent 55%), #101b30;
+  }
+
+  .sheet { @apply mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-300/40 md:p-8; }
+}
