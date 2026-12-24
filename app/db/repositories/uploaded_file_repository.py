@@ -7,6 +7,7 @@ from app.core.errors import ConflictError, InvalidInputError, NotFoundError
 from app.db.models import UploadedFileRecord
 from app.db.repositories.base import BaseRepository
 from app.domain.enums import FileRole
+from app.storage.keys import validate_storage_key
 
 
 class UploadedFileRepository(BaseRepository[UploadedFileRecord]):
@@ -26,6 +27,7 @@ class UploadedFileRepository(BaseRepository[UploadedFileRecord]):
         sha256: str,
         storage_key: str,
     ) -> UploadedFileRecord:
+        validate_storage_key(storage_key)
         if (role is FileRole.TEMPLATE) != (submission_id is None):
             raise InvalidInputError(
                 "Template files must not belong to a submission, and every other file must.",

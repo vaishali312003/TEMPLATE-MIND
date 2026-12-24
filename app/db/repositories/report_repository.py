@@ -24,6 +24,7 @@ from app.domain.event_data import EventData
 from app.domain.lifecycle import can_transition_report
 from app.domain.mapping import MappingResult
 from app.domain.validation import ValidationReport
+from app.storage.keys import validate_storage_key
 
 
 class ReportRepository(BaseRepository[ReportRecord]):
@@ -95,10 +96,19 @@ class ReportRepository(BaseRepository[ReportRecord]):
         event_data: EventData,
         validation: ValidationReport,
         draft_docx_key: str,
-        draft_pdf_key: str,
+        draft_pdf_key: str | None,
         generation_duration_ms: int,
     ) -> ReportRecord:
         """Store the generation result and open the report for review."""
+        if generation_duration_ms < 0:
+            raise InvalidInputError(
+                "Generation duration cannot be negative.",
+                code="invalid_generation_duration",
+                details={"generation_duration_ms": generation_duration_ms},
+            )
+        validate_storage_key(draft_docx_key)
+        if draft_pdf_key is not None:
+            validate_storage_key(draft_pdf_key)
         record = self._transition(report_id, ReportStatus.DRAFT)
         record.mapping = mapping
         record.event_data = event_data
@@ -123,9 +133,13 @@ class ReportRepository(BaseRepository[ReportRecord]):
         event_data: EventData,
         validation: ValidationReport,
         draft_docx_key: str,
-        draft_pdf_key: str,
+        draft_pdf_key: str | None,
+        mapping: MappingResult | None = None,
     ) -> ReportRecord:
         """Store the user's corrections: updated Event Data, re-validation and re-rendered draft."""
+        validate_storage_key(draft_docx_key)
+        if draft_pdf_key is not None:
+            validate_storage_key(draft_pdf_key)
         record = self._lock(report_id)
         if record.status is not ReportStatus.DRAFT:
             raise InvalidStateError(
@@ -134,11 +148,15 @@ class ReportRepository(BaseRepository[ReportRecord]):
             )
         record.event_data = event_data
         record.validation = validation
+        if mapping is not None:
+            record.mapping = mapping
         record.draft_docx_key = draft_docx_key
         record.draft_pdf_key = draft_pdf_key
         # Force the UPDATE even if a value equals (or is the same object as) the loaded one.
         flag_modified(record, "event_data")
         flag_modified(record, "validation")
+        if mapping is not None:
+            flag_modified(record, "mapping")
         self.session.flush()
         return record
 
@@ -149,8 +167,11 @@ class ReportRepository(BaseRepository[ReportRecord]):
         return record
 
     def mark_exported(
-        self, report_id: UUID, *, final_docx_key: str, final_pdf_key: str
+        self, report_id: UUID, *, final_docx_key: str, final_pdf_key: str | None
     ) -> ReportRecord:
+        validate_storage_key(final_docx_key)
+        if final_pdf_key is not None:
+            validate_storage_key(final_pdf_key)
         record = self._transition(report_id, ReportStatus.EXPORTED)
         record.final_docx_key = final_docx_key
         record.final_pdf_key = final_pdf_key

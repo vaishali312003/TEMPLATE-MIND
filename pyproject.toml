@@ -9,10 +9,19 @@ description = "Backend for the AI-Based Dynamic Report Generator"
 requires-python = ">=3.11"
 dependencies = [
     "alembic>=1.16,<2",
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "Pillow>=11,<13",
+    "PyMuPDF>=1.25,<2",
+    "pandas>=2.2,<3",
+    "openpyxl>=3.1,<4",
     "psycopg[binary]>=3.3,<4",
     "pydantic>=2.7,<3",
     "pydantic-settings>=2.7,<3",
+    "python-docx>=1.2,<2",
+    "python-multipart>=0.0.20,<1",
     "sqlalchemy>=2.0.44,<2.1",
+    "uvicorn[standard]>=0.34,<1",
 ]
 
 [project.optional-dependencies]
@@ -39,9 +48,13 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+"app/api/routers/**" = ["B008"]
+"app/integrations/libreoffice.py" = ["S603"]
+"app/integrations/ocr.py" = ["S603"]
 
 [tool.mypy]
 python_version = "3.11"
