@@ -21,6 +21,21 @@ from app.storage import create_object_storage
 router = APIRouter(prefix="/templates", tags=["templates"])
 
 
+@router.get("", response_model=list[TemplateResponse])
+async def list_templates(session: Session = Depends(get_db)) -> list[TemplateResponse]:
+    records = TemplateRepository(session).list_recent()
+    return [
+        TemplateResponse(
+            id=record.id,
+            name=record.name,
+            source_format=record.source_format.value,
+            status=record.status.value,
+            file_id=record.file_id,
+        )
+        for record in records
+    ]
+
+
 @router.post("", response_model=TemplateResponse, status_code=201)
 async def upload_template(
     file: UploadFile,

@@ -20,7 +20,8 @@ export function Templates() {
     <>
       <h1>Report templates</h1>
       <form onSubmit={submit} className={card}>
-        <label className="block">New template (Word, PDF, photo or text)<input name="file" type="file" accept=".docx,.pdf,.png,.jpg,.jpeg,.txt,.md" required /></label>
+        <label className="block">Template name<input name="name" required /></label>
+        <label className="block">New DOCX or PDF template<input name="file" type="file" accept=".docx,.pdf" required /></label>
         <ErrorText text={error || loadError} />
         <button disabled={busy}>{busy ? 'Uploading…' : 'Upload and analyse'}</button>
       </form>

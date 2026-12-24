@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
@@ -195,8 +195,9 @@ async def save_review(
     mapping = DeterministicMapper().map(schema_record.definition, request.event_data)
     validation = DeterministicValidator().validate(schema_record.definition, request.event_data, mapping)
 
-    draft_docx_key = f"reports/{report_id}/draft.docx"
-    draft_pdf_key = record.draft_pdf_key
+    review_token = uuid4()
+    draft_docx_key = f"reports/{report_id}/draft-reviewed-{review_token}.docx"
+    draft_pdf_key: str | None = None
     # Re-render is handled by the same deterministic renderer using the corrected Event Data.
     template = TemplateRepository(session).require(record.template_id)
     uploaded = UploadedFileRepository(session).require(template.file_id)
@@ -214,6 +215,17 @@ async def save_review(
                 image_paths[str(image.id)] = image_path
         DocxReportRenderer().render(template_path=template_path, output_path=draft_path, schema=schema_record.definition, event_data=request.event_data, mapping=mapping, image_paths=image_paths)
         storage.put(draft_docx_key, draft_path.read_bytes())
+
+        settings = get_settings()
+        try:
+            pdf_path = LibreOfficeConverter(
+                settings.libreoffice_binary_path,
+                settings.libreoffice_timeout_seconds,
+            ).convert_docx_to_pdf(draft_path, work)
+            draft_pdf_key = f"reports/{report_id}/draft-reviewed-{review_token}.pdf"
+            storage.put(draft_pdf_key, pdf_path.read_bytes())
+        except LibreOfficeError:
+            draft_pdf_key = None
 
     review_entries: dict[str, FieldProvenance] = {}
     for key, detail in request.event_data.details.items():

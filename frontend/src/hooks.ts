@@ -1,37 +1,46 @@
-import { useEffect, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 
 export function useAction() {
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const mutation = useMutation({
+    mutationFn: async (action: () => Promise<unknown>) => action(),
+    onError: (error) => setError(error instanceof Error ? error.message : 'Something went wrong.'),
+    onSuccess: () => setError(''),
+  })
+
   async function run(action: () => Promise<unknown>) {
-    setBusy(true)
-    setError('')
-    try {
-      await action()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
-    } finally {
-      setBusy(false)
-    }
+    await mutation.mutateAsync(action)
   }
-  return { busy, error, run }
+
+  return { busy: mutation.isPending, error, run }
 }
 
 export function useLoad<T extends object>(load: () => Promise<T>, key: string) {
-  const [data, setData] = useState<T>()
-  const [error, setError] = useState('')
-  useEffect(() => {
-    let timer: number
-    let live = true
-    const tick = () =>
-      load().then((d) => {
-        if (!live) return
-        setData(d)
-        const s = 'status' in d ? d.status : ''
-        if (s === 'pending' || s === 'processing' || s === 'generating') timer = window.setTimeout(tick, 2000)
-      }).catch((e: Error) => live && setError(e.message))
-    tick()
-    return () => { live = false; clearTimeout(timer) }
-  }, [key])
-  return { data, setData, error }
+  const queryClient = useQueryClient()
+  const [localData, setLocalData] = useState<T>()
+  const query = useQuery({
+    queryKey: ['load', key],
+    queryFn: load,
+    refetchInterval: (query) => {
+      const data = query.state.data as T | undefined
+      if (!data) return 2000
+      const status = 'status' in data ? String(data.status) : ''
+      return status === 'pending' || status === 'processing' || status === 'generating' ? 2000 : false
+    },
+  })
+
+  const data = localData ?? query.data
+  function setData(next: T | undefined) {
+    setLocalData(next)
+    if (next) {
+      queryClient.setQueryData(['load', key], next)
+    }
+  }
+
+  return {
+    data,
+    setData,
+    error: query.error instanceof Error ? query.error.message : '',
+  }
 }
