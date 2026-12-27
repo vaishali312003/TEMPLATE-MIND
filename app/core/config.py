@@ -31,7 +31,7 @@ SUPPORTED_TEMPLATE_EXTENSIONS = frozenset({"docx", "pdf"})
 
 _EXTENSION_PATTERN = re.compile(r"^[a-z0-9]+$")
 _ORIGIN_PATTERN = re.compile(r"^(\*|https?://[^/\s]+)$")
-_DATABASE_URL_PATTERN = re.compile(r"^postgresql(\+[a-z0-9_]+)?://", re.IGNORECASE)
+_DATABASE_URL_PATTERN = re.compile(r"^postgresql(\+psycopg)?://", re.IGNORECASE)
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 CommaSeparatedList = Annotated[list[str], NoDecode]
